@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="140" viewBox="0 0 340 140">
+  <!-- 图书馆水瓶实验道具：横置水瓶，保持无品牌；原资源中暂无瓶子图片。 -->
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3fbff" stop-opacity=".87"/>
+      <stop offset=".30" stop-color="#d7eaf1" stop-opacity=".73"/>
+      <stop offset=".70" stop-color="#a8c9d7" stop-opacity=".79"/>
+      <stop offset="1" stop-color="#789fb2" stop-opacity=".9"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#82accd"/>
+      <stop offset=".40" stop-color="#6392b8"/>
+      <stop offset="1" stop-color="#365d80"/>
+    </linearGradient>
+  <clipPath id="labelClip"><path d="M148 33 L250 33 Q256 69 250 108 L148 108 Q141 70 148 33 Z"/></clipPath></defs>
+  <ellipse cx="174" cy="111" rx="142" ry="14" fill="#26363c" opacity=".15"/>
+  <ellipse cx="177" cy="109" rx="126" ry="8" fill="#26363c" opacity=".18"/>
+  <path d="M67 51 L91 51 Q102 33 122 31 L283 31
+           Q307 32 311 55 L311 88 Q305 110 282 110 L122 110
+           Q103 108 91 91 L67 91 Z"
+        fill="url(#body)" stroke="#5e879b" stroke-width="2.3" stroke-linejoin="round"/>
+  <path d="M95 78 L303 78 L303 89 Q298 103 281 103 L124 103
+           Q106 101 95 86 Z" fill="#75a8c4" opacity=".25"/>
+  <path d="M69 57 L91 57 M69 85 L90 85" stroke="#d8e9ed" stroke-width="3"/>
+  <path d="M119 34 Q109 69 120 106 M137 33 Q128 69 137 107
+           M266 33 Q275 69 266 107 M283 34 Q292 69 283 105"
+        fill="none" stroke="#668fa4" stroke-width="2" opacity=".6"/>
+  <path d="M126 39 L278 39" stroke="#f8ffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path d="M148 33 L250 33 Q256 69 250 108 L148 108 Q141 70 148 33 Z"
+        fill="#e4eef0" stroke="#91abb6" stroke-width="1.4"/>
+<g clip-path="url(#labelClip)"><g transform="translate(0 102.90897) scale(1 0.50000) translate(0 -70)"><path d="M159 47 H237 M159 52 H223 M159 90 H235" stroke="#93aeb9" stroke-width="1.5"/>
+<path d="M178 59 V80 M183 59 V80 M187 59 V80 M194 59 V80 M198 59 V80 M204 59 V80 M209 59 V80 M215 59 V80 M219 59 V80" stroke="#63889c" stroke-width="2"/></g></g>
+  <path d="M59 50 L76 50 Q82 71 76 92 L59 92 Q50 72 59 50 Z"
+        fill="url(#cap)" stroke="#3e6686" stroke-width="2"/>
+  <path d="M62 55 L62 88 M68 54 L68 89 M74 55 L74 88"
+        stroke="#a1c0d4" stroke-width="1.4" opacity=".7"/>
+</svg>
