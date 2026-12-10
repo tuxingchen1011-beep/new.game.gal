@@ -1,0 +1,265 @@
+# -*- coding: utf-8 -*-
+# 纪明烛视角保存/读取界面。zzz 前缀确保在原界面之后载入并覆盖旧 screen。
+
+screen ji_save_load_navigation(save_mode=False, extra_mode=False):
+    add Solid("#52e8f2") xpos 19 ypos (282 if save_mode else 400) xysize (2, 88)
+    add Solid("#52e8f21f") xpos 20 ypos (282 if save_mode else 400) xysize (405, 88)
+
+    # Cover the baked English labels, but keep the original line-art icons.
+    add Solid("#0d1d29f2") xpos 116 ypos 186 xysize (238, 70)
+    add Solid("#102532f2") xpos 116 ypos 301 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 416 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 532 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 648 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 764 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 880 xysize (238, 70)
+
+    text u"\u5386\u53f2" style "ji_nav_cn_text" xpos 138 ypos 202
+    text u"\u4fdd\u5b58" style "ji_nav_cn_text" xpos 138 ypos 317
+    text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_cn_text" xpos 138 ypos 432
+    text u"\u8bbe\u7f6e" style "ji_nav_cn_text" xpos 138 ypos 548
+    text u"\u6807\u9898\u83dc\u5355" style "ji_nav_cn_text" xpos 138 ypos 664
+    text u"\u9000\u51fa\u6e38\u620f" style "ji_nav_cn_text" xpos 138 ypos 780
+    text u"\u8fd4\u56de" style "ji_nav_cn_text" xpos 138 ypos 896
+
+    # Selected label: RGB separation + occasional horizontal distortion.
+    if save_mode:
+        text u"\u4fdd\u5b58" style "ji_nav_glitch_cyan" xpos 141 ypos 316 at ji_glitch_shift_a
+        text u"\u4fdd\u5b58" style "ji_nav_glitch_red" xpos 135 ypos 318 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 329 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 348 xysize (170, 2) at ji_glitch_bar_b
+    else:
+        text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_glitch_cyan" xpos 141 ypos 431 at ji_glitch_shift_a
+        text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_glitch_red" xpos 135 ypos 433 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 444 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 463 xysize (170, 2) at ji_glitch_bar_b
+
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 150 xysize (390, 100)
+        action ShowMenu("history")
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 282 xysize (390, 88)
+        action (ShowMenu("extra_save") if extra_mode else ShowMenu("save"))
+        sensitive not main_menu
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 400 xysize (390, 98)
+        action (ShowMenu("extra_load") if extra_mode else ShowMenu("load"))
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 510 xysize (390, 105)
+        action ShowMenu("preferences")
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 630 xysize (390, 105)
+        action MainMenu(confirm=True)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 755 xysize (390, 105)
+        action Quit(confirm=True)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 875 xysize (390, 125)
+        action Return()
+
+
+screen ji_file_slots(save_mode=False, extra_mode=False):
+    tag menu
+    modal True
+
+    default page_name_value = FilePageNameInputValue(
+        pattern=_("{:0>2} / 09"), auto=_("AUTO / 09"), quick=_("QUICK / 09")
+    )
+
+    add "gui/jimingzhu/save_load_bg.png" xysize (1920, 1080)
+    use ji_save_load_navigation(save_mode=save_mode, extra_mode=extra_mode)
+
+    add Solid("#eef1f3") xpos 875 ypos 102 xysize (500, 100)
+    if extra_mode:
+        text "[extra_file_page:02d] / 09":
+            style "ji_page_title_text"
+            xpos 890 ypos 112 xysize (470, 78)
+    else:
+        input:
+            style "ji_page_title_text"
+            value page_name_value
+            xpos 890 ypos 112 xysize (470, 78)
+
+    $ ji_slot_x = (538, 973, 1419)
+    $ ji_slot_y = (270, 577)
+
+    for i in range(6):
+        $ visible_slot = i + 1
+        $ col = i % 3
+        $ row = i // 3
+        $ sx = ji_slot_x[col]
+        $ sy = ji_slot_y[row]
+        if extra_mode:
+            $ real_slot = extra_slot_name(extra_file_page, visible_slot)
+        else:
+            $ real_slot = visible_slot
+
+        button:
+            style "ji_slot_button"
+            xpos sx ypos sy
+            xysize (392, 250)
+            if extra_mode:
+                if save_mode:
+                    action FileSave(real_slot, slot=True)
+                else:
+                    action FileLoad(real_slot, slot=True)
+                key "save_delete" action FileDelete(real_slot, slot=True)
+            else:
+                action FileAction(real_slot)
+                key "save_delete" action FileDelete(real_slot)
+
+            fixed:
+                xysize (392, 250)
+                if extra_mode:
+                    add FileScreenshot(real_slot, slot=True):
+                        xpos 9 ypos 8
+                        xysize (374, 188)
+                else:
+                    add FileScreenshot(real_slot):
+                        xpos 9 ypos 8
+                        xysize (374, 188)
+
+                if extra_mode:
+                    text FileTime(real_slot, format=_("{#file_time}%Y-%m-%d  %H:%M"), empty=_("空存档位"), slot=True):
+                        style "ji_slot_time_text"
+                        xpos 8 ypos 202 xysize (376, 40)
+                else:
+                    text FileTime(real_slot, format=_("{#file_time}%Y-%m-%d  %H:%M"), empty=_("空存档位")):
+                        style "ji_slot_time_text"
+                        xpos 8 ypos 202 xysize (376, 40)
+
+                add "gui/jimingzhu/slot_hover.png":
+                    xysize (392, 250)
+                    at ji_slot_hover_fx
+
+    add Solid("#eef1f3") xpos 830 ypos 850 xysize (700, 125)
+    hbox:
+        style_prefix "ji_page"
+        xpos 885 ypos 887
+        spacing 13
+        if extra_mode:
+            textbutton "‹" action SetVariable("extra_file_page", max(1, extra_file_page - 1)) sensitive extra_file_page > 1
+            for page in range(1, 10):
+                textbutton "[page]" action SetVariable("extra_file_page", page) selected extra_file_page == page
+            textbutton "›" action SetVariable("extra_file_page", min(9, extra_file_page + 1)) sensitive extra_file_page < 9
+        else:
+            textbutton "‹" action FilePagePrevious()
+            for page in range(1, 10):
+                textbutton "[page]" action FilePage(page)
+            textbutton "›" action FilePageNext()
+
+    key "game_menu" action Return()
+    key "save_page_prev" action (SetVariable("extra_file_page", max(1, extra_file_page - 1)) if extra_mode else FilePagePrevious())
+    key "save_page_next" action (SetVariable("extra_file_page", min(9, extra_file_page + 1)) if extra_mode else FilePageNext())
+
+
+screen save():
+    use ji_file_slots(save_mode=True, extra_mode=False)
+screen load():
+    use ji_file_slots(save_mode=False, extra_mode=False)
+screen extra_save():
+    use ji_file_slots(save_mode=True, extra_mode=True)
+screen extra_load():
+    use ji_file_slots(save_mode=False, extra_mode=True)
+
+
+transform ji_slot_hover_fx:
+    alpha 0.0
+    on hover:
+        linear 0.10 alpha 1.0
+    on idle:
+        linear 0.10 alpha 0.0
+
+transform ji_glitch_shift_a:
+    alpha 0.58
+    block:
+        pause 1.10
+        linear 0.025 xoffset 7
+        linear 0.025 xoffset -4
+        linear 0.035 xoffset 0
+        pause 0.72
+        repeat
+
+transform ji_glitch_shift_b:
+    alpha 0.45
+    block:
+        pause 0.82
+        linear 0.025 xoffset -6
+        linear 0.025 xoffset 3
+        linear 0.035 xoffset 0
+        pause 1.04
+        repeat
+
+transform ji_glitch_bar_a:
+    alpha 0.0
+    block:
+        pause 1.10
+        linear 0.02 alpha 0.85 xoffset 12
+        linear 0.04 alpha 0.0 xoffset -5
+        xoffset 0
+        pause 0.75
+        repeat
+
+transform ji_glitch_bar_b:
+    alpha 0.0
+    block:
+        pause 0.86
+        linear 0.02 alpha 0.72 xoffset -10
+        linear 0.04 alpha 0.0 xoffset 4
+        xoffset 0
+        pause 1.03
+        repeat
+
+style ji_nav_hotspot is button:
+    background None
+    hover_background Solid("#4eeaf014")
+    selected_background Solid("#4eeaf020")
+    focus_mask None
+style ji_slot_button is button:
+    background None
+    hover_background Solid("#54eaf00b")
+    padding (0, 0)
+    focus_mask None
+style ji_slot_time_text is gui_text:
+    font gui.interface_text_font
+    size 20
+    color "#c9d6de"
+    hover_color "#f4feff"
+    textalign 0.5
+style ji_page_title_text is gui_text:
+    font gui.interface_text_font
+    size 25
+    color "#214865"
+    textalign 0.5
+    yoffset 19
+style ji_nav_cn_text is gui_text:
+    font gui.interface_text_font
+    size 27
+    color "#d9e7ed"
+    outlines [(1, "#06131caa", 0, 1)]
+style ji_nav_glitch_cyan is ji_nav_cn_text:
+    color "#5df4ff"
+style ji_nav_glitch_red is ji_nav_cn_text:
+    color "#f05267"
+style ji_page_button is button:
+    xysize (38, 46)
+    padding (0, 0)
+    background None
+    hover_background Solid("#65dce622")
+    selected_background Solid("#9cb7c533")
+style ji_page_button_text is gui_button_text:
+    font gui.interface_text_font
+    size 23
+    color "#263d50"
+    hover_color "#25a8b9"
+    selected_color "#183649"
+    textalign 0.5
+    xalign 0.5
+    yalign 0.5

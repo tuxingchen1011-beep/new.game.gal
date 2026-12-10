@@ -1,0 +1,14 @@
+Beethoven - Piano Sonata No. 14 in C-sharp minor, Op. 27 No. 2
+First movement: Adagio sostenuto (Moonlight Sonata)
+Performance: Paul Pitman for Musopen
+Musopen: https://musopen.org/
+Source and licensing: https://commons.wikimedia.org/wiki/File:Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27,_op._27_no._2_-_i._adagio_sostenuto.ogg
+Original audio: https://upload.wikimedia.org/wikipedia/commons/4/48/Ludwig_van_Beethoven_-_sonata_no._14_in_c_sharp_minor_%27moonlight%27%2C_op._27_no._2_-_i._adagio_sostenuto.ogg
+
+The source page identifies the composition as public domain and the recording
+as dedicated to the public domain by Musopen, with VRT permission ticket
+2008012110017088. It also requests attribution to Musopen; this file retains
+the performer, organization, and source URL for redistribution with the game.
+The original Ogg recording is included unmodified. In-game playback uses
+volume, pause/resume, and a closing excerpt of this same recording.
+Retrieved: 2026-10-30.

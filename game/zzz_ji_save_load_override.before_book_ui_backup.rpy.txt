@@ -1,0 +1,602 @@
+# -*- coding: utf-8 -*-
+# 纪明烛视角保存/读取界面。zzz 前缀确保在原界面之后载入并覆盖旧 screen。
+
+screen ji_save_load_navigation(save_mode=False, extra_mode=False, active=None):
+    $ nav_active = active if active is not None else ("save" if save_mode else "load")
+    $ nav_y = {"history": 166, "save": 282, "load": 400, "settings": 516}.get(nav_active, 282)
+    add Solid("#52e8f2") xpos 19 ypos nav_y xysize (2, 88)
+    add Solid("#52e8f21f") xpos 20 ypos nav_y xysize (405, 88)
+
+    # Cover the baked English labels, but keep the original line-art icons.
+    add Solid("#0d1d29f2") xpos 116 ypos 186 xysize (238, 70)
+    add Solid("#102532f2") xpos 116 ypos 301 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 416 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 532 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 648 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 764 xysize (238, 70)
+    add Solid("#0d1d29f2") xpos 116 ypos 880 xysize (238, 70)
+
+    text u"\u5386\u53f2" style "ji_nav_cn_text" xpos 138 ypos 202
+    text u"\u4fdd\u5b58" style "ji_nav_cn_text" xpos 138 ypos 317
+    text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_cn_text" xpos 138 ypos 432
+    text u"\u8bbe\u7f6e" style "ji_nav_cn_text" xpos 138 ypos 548
+    text u"\u6807\u9898\u83dc\u5355" style "ji_nav_cn_text" xpos 138 ypos 664
+    text u"\u9000\u51fa\u6e38\u620f" style "ji_nav_cn_text" xpos 138 ypos 780
+    text u"\u8fd4\u56de" style "ji_nav_cn_text" xpos 138 ypos 896
+
+    # Selected label: RGB separation + occasional horizontal distortion.
+    if nav_active == "history":
+        text u"\u5386\u53f2" style "ji_nav_glitch_cyan" xpos 141 ypos 201 at ji_glitch_shift_a
+        text u"\u5386\u53f2" style "ji_nav_glitch_red" xpos 135 ypos 203 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 214 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 233 xysize (170, 2) at ji_glitch_bar_b
+    elif nav_active == "save":
+        text u"\u4fdd\u5b58" style "ji_nav_glitch_cyan" xpos 141 ypos 316 at ji_glitch_shift_a
+        text u"\u4fdd\u5b58" style "ji_nav_glitch_red" xpos 135 ypos 318 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 329 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 348 xysize (170, 2) at ji_glitch_bar_b
+    elif nav_active == "load":
+        text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_glitch_cyan" xpos 141 ypos 431 at ji_glitch_shift_a
+        text u"\u8bfb\u53d6\u6e38\u620f" style "ji_nav_glitch_red" xpos 135 ypos 433 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 444 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 463 xysize (170, 2) at ji_glitch_bar_b
+    elif nav_active == "settings":
+        text u"\u8bbe\u7f6e" style "ji_nav_glitch_cyan" xpos 141 ypos 547 at ji_glitch_shift_a
+        text u"\u8bbe\u7f6e" style "ji_nav_glitch_red" xpos 135 ypos 549 at ji_glitch_shift_b
+        add Solid("#52f4ffb0") xpos 122 ypos 560 xysize (220, 2) at ji_glitch_bar_a
+        add Solid("#f04b62a0") xpos 148 ypos 579 xysize (170, 2) at ji_glitch_bar_b
+
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 150 xysize (390, 100)
+        action ShowMenu("ji_history", extra_mode=extra_mode)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 282 xysize (390, 88)
+        action (ShowMenu("extra_save") if extra_mode else ShowMenu("save"))
+        sensitive not main_menu
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 400 xysize (390, 98)
+        action (ShowMenu("extra_load") if extra_mode else ShowMenu("load"))
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 510 xysize (390, 105)
+        action ShowMenu("ji_preferences", extra_mode=extra_mode)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 630 xysize (390, 105)
+        action MainMenu(confirm=True)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 755 xysize (390, 105)
+        action Quit(confirm=True)
+    button:
+        style "ji_nav_hotspot"
+        xpos 18 ypos 875 xysize (390, 125)
+        action Return()
+
+
+screen ji_file_slots(save_mode=False, extra_mode=False):
+    tag menu
+    modal True
+
+    default page_name_value = FilePageNameInputValue(
+        pattern=_("{:0>2} / 09"), auto=_("AUTO / 09"), quick=_("QUICK / 09")
+    )
+
+    add "gui/jimingzhu/save_load_bg.png" xysize (1920, 1080)
+    use ji_save_load_navigation(save_mode=save_mode, extra_mode=extra_mode)
+
+    fixed:
+        xpos 875 ypos 102
+        xysize (500, 100)
+        add Solid("#eef1f3")
+        if extra_mode:
+            text "[extra_file_page:02d] / 09":
+                style "ji_page_title_text"
+                xalign 0.5 yalign 0.5
+        else:
+            input:
+                style "ji_page_title_text"
+                value page_name_value
+                xalign 0.5 yalign 0.5
+
+    $ ji_slot_x = (538, 973, 1419)
+    $ ji_slot_y = (270, 577)
+
+    for i in range(6):
+        $ visible_slot = i + 1
+        $ col = i % 3
+        $ row = i // 3
+        $ sx = ji_slot_x[col]
+        $ sy = ji_slot_y[row]
+        if extra_mode:
+            $ real_slot = extra_slot_name(extra_file_page, visible_slot)
+        else:
+            $ real_slot = visible_slot
+
+        button:
+            style "ji_slot_button"
+            xpos sx ypos sy
+            xysize (392, 250)
+            if extra_mode:
+                if save_mode:
+                    action FileSave(real_slot, slot=True)
+                else:
+                    action FileLoad(real_slot, slot=True)
+                key "save_delete" action FileDelete(real_slot, slot=True)
+            else:
+                action FileAction(real_slot)
+                key "save_delete" action FileDelete(real_slot)
+
+            fixed:
+                xysize (392, 250)
+                if extra_mode:
+                    add FileScreenshot(real_slot, slot=True):
+                        xpos 9 ypos 8
+                        xysize (374, 188)
+                else:
+                    add FileScreenshot(real_slot):
+                        xpos 9 ypos 8
+                        xysize (374, 188)
+
+                # Cover the baked placeholder dashes before drawing the real time.
+                add Solid("#2d3a44") xpos 9 ypos 197 xysize (374, 45)
+
+                if extra_mode:
+                    text FileTime(real_slot, format=_("{#file_time}%Y-%m-%d  %H:%M"), empty=_("空存档位"), slot=True):
+                        style "ji_slot_time_text"
+                        xpos 8 ypos 202 xysize (376, 40)
+                else:
+                    text FileTime(real_slot, format=_("{#file_time}%Y-%m-%d  %H:%M"), empty=_("空存档位")):
+                        style "ji_slot_time_text"
+                        xpos 8 ypos 202 xysize (376, 40)
+
+                add "gui/jimingzhu/slot_hover.png":
+                    xysize (392, 250)
+                    at ji_slot_hover_fx
+
+    fixed:
+        xpos 830 ypos 850
+        xysize (700, 125)
+        add Solid("#eef1f3")
+        hbox:
+            style_prefix "ji_page"
+            xalign 0.5 yalign 0.5
+            spacing 13
+            if extra_mode:
+                textbutton "‹" action SetVariable("extra_file_page", max(1, extra_file_page - 1)) sensitive extra_file_page > 1
+                for page in range(1, 10):
+                    textbutton "[page]" action SetVariable("extra_file_page", page) selected extra_file_page == page
+                textbutton "›" action SetVariable("extra_file_page", min(9, extra_file_page + 1)) sensitive extra_file_page < 9
+            else:
+                textbutton "‹" action FilePagePrevious()
+                for page in range(1, 10):
+                    textbutton "[page]" action FilePage(page)
+                textbutton "›" action FilePageNext()
+
+    key "game_menu" action Return()
+    key "save_page_prev" action (SetVariable("extra_file_page", max(1, extra_file_page - 1)) if extra_mode else FilePagePrevious())
+    key "save_page_next" action (SetVariable("extra_file_page", min(9, extra_file_page + 1)) if extra_mode else FilePageNext())
+
+
+screen save():
+    tag menu
+    use ji_file_slots(save_mode=True, extra_mode=False)
+screen load():
+    tag menu
+    use ji_file_slots(save_mode=False, extra_mode=False)
+screen extra_save():
+    tag menu
+    use ji_file_slots(save_mode=True, extra_mode=True)
+screen extra_load():
+    tag menu
+    use ji_file_slots(save_mode=False, extra_mode=True)
+
+
+# Ji Mingzhu history does not use game_menu/navigation, so the old white menu
+# can no longer be layered over the dark left rail.
+screen ji_history(extra_mode=False):
+    tag menu
+    modal True
+    predict False
+
+    add "gui/jimingzhu/save_load_bg.png" xysize (1920, 1080)
+    add Solid("#edf0f2f5") xpos 425 ypos 75 xysize (1455, 925)
+    use ji_save_load_navigation(extra_mode=extra_mode, active="history")
+
+    text u"\u5bf9\u8bdd\u5386\u53f2" style "ji_history_title" xpos 500 ypos 105
+    add Solid("#29536b55") xpos 500 ypos 158 xysize (1280, 1)
+
+    viewport:
+        xpos 500 ypos 185
+        xysize (1280, 750)
+        mousewheel True
+        draggable True
+        pagekeys True
+        scrollbars "vertical"
+        yinitial 1.0
+
+        vbox:
+            xsize 1210
+            spacing 16
+
+            if extra_mode:
+                for entry in extra_history_log:
+                    button:
+                        style "ji_history_entry"
+                        xfill True
+                        action NullAction()
+
+                        has vbox
+                        spacing 5
+
+                        if entry["who"]:
+                            text entry["who"]:
+                                style "ji_history_name"
+                                substitute False
+
+                        text entry["what"]:
+                            style "ji_history_text"
+                            substitute False
+
+                if not extra_history_log:
+                    text u"\u6682\u65e0\u5bf9\u8bdd\u5386\u53f2\u8bb0\u5f55\u3002" style "ji_history_text"
+            else:
+                for h in _history_list:
+                    $ rid = getattr(h, "rollback_identifier", None)
+                    button:
+                        style "ji_history_entry"
+                        xfill True
+                        action (RollbackToIdentifier(rid) if rid is not None else NullAction())
+
+                        has vbox
+                        spacing 5
+
+                        if h.who:
+                            text h.who:
+                                style "ji_history_name"
+                                substitute False
+
+                        $ ji_what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
+                        text ji_what:
+                            style "ji_history_text"
+                            substitute False
+
+                if not _history_list:
+                    text u"\u6682\u65e0\u5bf9\u8bdd\u5386\u53f2\u8bb0\u5f55\u3002" style "ji_history_text"
+
+    key "game_menu" action Return()
+
+
+screen ji_pref_toggle_pair(title, is_on, on_action, off_action):
+    fixed:
+        xsize 430 ysize 78
+        text title style "ji_pref_label" xpos 0 ypos 0
+        textbutton u"\u5f00\u542f":
+            style "ji_pref_choice_button"
+            xpos 0 ypos 37 xysize (180, 36)
+            action on_action
+            selected is_on
+        textbutton u"\u5173\u95ed":
+            style "ji_pref_choice_button"
+            xpos 188 ypos 37 xysize (180, 36)
+            action off_action
+            selected not is_on
+
+
+screen ji_pref_text_page():
+    $ skip_all_action = Preference("skip", "all")
+    $ skip_seen_action = Preference("skip", "seen")
+    $ skip_unread_on = skip_all_action.get_selected()
+    $ after_choices_toggle = Preference("after choices", "toggle")
+    $ after_choices_on = after_choices_toggle.get_selected()
+    $ transitions_toggle = Preference("transitions", "toggle")
+    $ ignore_transitions_on = not transitions_toggle.get_selected()
+
+    fixed:
+        xpos 475 ypos 205 xysize (470, 285)
+        add Solid("#f4f6f7e8")
+        add Solid("#28516a66") xysize (470, 1)
+        text u"\u64ad\u653e\u8bbe\u7f6e" style "ji_pref_section" xpos 25 ypos 18
+        text u"\u6587\u5b57\u901f\u5ea6" style "ji_pref_label" xpos 25 ypos 80
+        bar value Preference("text speed") style "ji_pref_bar" xpos 25 ypos 113
+        text u"\u81ea\u52a8\u524d\u8fdb\u65f6\u95f4" style "ji_pref_label" xpos 25 ypos 172
+        bar value Preference("auto-forward time") style "ji_pref_bar" xpos 25 ypos 205
+
+    fixed:
+        xpos 475 ypos 515 xysize (470, 365)
+        add Solid("#f4f6f7e8")
+        add Solid("#28516a66") xysize (470, 1)
+        text u"\u5feb\u8fdb\u8bbe\u7f6e" style "ji_pref_section" xpos 25 ypos 18
+        fixed:
+            xpos 25 ypos 70
+            use ji_pref_toggle_pair(u"\u5feb\u8fdb\u672a\u8bfb\u6587\u672c", skip_unread_on, skip_all_action, skip_seen_action)
+        fixed:
+            xpos 25 ypos 165
+            use ji_pref_toggle_pair(u"\u9009\u9879\u540e\u7ee7\u7eed\u5feb\u8fdb", after_choices_on, after_choices_toggle, after_choices_toggle)
+        fixed:
+            xpos 25 ypos 260
+            use ji_pref_toggle_pair(u"\u5ffd\u7565\u8f6c\u573a\u52a8\u753b", ignore_transitions_on, transitions_toggle, transitions_toggle)
+
+    fixed:
+        xpos 985 ypos 205 xysize (720, 330)
+        add Solid("#152936")
+        text u"\u5bf9\u8bdd\u9884\u89c8" style "ji_pref_section_light" xpos 24 ypos 16
+        add "gui/options/preview_image_example.png" xpos 18 ypos 58 xysize (684, 238)
+        add "gui/options/preview_dialoguebox.png":
+            xpos 18 ypos 168
+            xysize (684, 128)
+            alpha persistent.dialogue_box_alpha
+        text u"\u8fd9\u662f\u4e00\u6761\u5bf9\u8bdd\u6548\u679c\u9884\u89c8\u3002":
+            style "ji_preview_text"
+            xpos 65 ypos 218
+            size (27 + persistent.dialogue_font_plus)
+
+    fixed:
+        xpos 985 ypos 565 xysize (720, 315)
+        add Solid("#f4f6f7e8")
+        add Solid("#28516a66") xysize (720, 1)
+        text u"\u5bf9\u8bdd\u6846\u8bbe\u7f6e" style "ji_pref_section" xpos 25 ypos 18
+        text u"\u5bf9\u8bdd\u6846\u900f\u660e\u5ea6" style "ji_pref_label" xpos 25 ypos 85
+        bar value FieldValue(persistent, "dialogue_box_alpha", range=1.0) style "ji_pref_bar_wide" xpos 25 ypos 118
+        text u"\u5bf9\u8bdd\u5b57\u4f53\u5927\u5c0f" style "ji_pref_label" xpos 25 ypos 185
+        bar value FieldValue(persistent, "dialogue_font_plus", range=16) style "ji_pref_bar_wide" xpos 25 ypos 218
+
+
+screen ji_pref_sound_page():
+    fixed:
+        xpos 520 ypos 245 xysize (1120, 570)
+        add Solid("#f4f6f7e8")
+        add Solid("#28516a66") xysize (1120, 1)
+        text u"\u58f0\u97f3\u8bbe\u7f6e" style "ji_pref_section" xpos 45 ypos 30
+        if config.has_music:
+            text u"\u97f3\u4e50\u97f3\u91cf" style "ji_pref_label" xpos 65 ypos 120
+            bar value Preference("music volume") style "ji_pref_sound_bar" xpos 265 ypos 105
+        if config.has_sound:
+            text u"\u97f3\u6548\u97f3\u91cf" style "ji_pref_label" xpos 65 ypos 235
+            bar value Preference("sound volume") style "ji_pref_sound_bar" xpos 265 ypos 220
+        if config.has_voice:
+            text u"\u8bed\u97f3\u97f3\u91cf" style "ji_pref_label" xpos 65 ypos 350
+            bar value Preference("voice volume") style "ji_pref_sound_bar" xpos 265 ypos 335
+        textbutton u"\u5168\u90e8\u9759\u97f3":
+            style "ji_pref_choice_button"
+            xpos 65 ypos 465 xysize (210, 42)
+            action Preference("all mute", "toggle")
+
+
+screen ji_pref_sprite_page():
+    text u"\u9009\u62e9\u7eaa\u660e\u70db\u5728\u6e38\u620f\u4e2d\u7684\u7acb\u7ed8\u4e0e\u6821\u670d\u98ce\u683c" style "ji_pref_section" xpos 520 ypos 205
+    imagebutton:
+        xpos 540 ypos 280
+        idle ("gui/options/uni_ch_on.png" if persistent.uniform_style == "cn" else "gui/options/uni_ch_off.png")
+        hover "gui/options/uni_ch_on.png"
+        action SetField(persistent, "uniform_style", "cn")
+    imagebutton:
+        xpos 990 ypos 280
+        idle ("gui/options/uni_jp_on.png" if persistent.uniform_style == "jp" else "gui/options/uni_jp_off.png")
+        hover "gui/options/uni_jp_on.png"
+        action SetField(persistent, "uniform_style", "jp")
+
+
+screen ji_preferences(extra_mode=False):
+    tag menu
+    modal True
+    default pref_page = "text"
+
+    add "gui/jimingzhu/settings_bg.png" xysize (1920, 1080)
+    use ji_save_load_navigation(extra_mode=extra_mode, active="settings")
+
+    hbox:
+        style_prefix "ji_pref_tab"
+        xpos 1280 ypos 65
+        spacing 22
+        textbutton u"\u6587\u672c" action SetScreenVariable("pref_page", "text") selected pref_page == "text"
+        textbutton u"\u58f0\u97f3" action SetScreenVariable("pref_page", "sound") selected pref_page == "sound"
+        textbutton u"\u7acb\u7ed8" action SetScreenVariable("pref_page", "sprite") selected pref_page == "sprite"
+
+    $ tab_line_x = {"text": 1288, "sound": 1430, "sprite": 1572}[pref_page]
+    add Solid("#43e8f2") xpos tab_line_x ypos 119 xysize (104, 3)
+    add Solid("#ef5268a0") xpos (tab_line_x + 22) ypos 123 xysize (66, 1) at ji_glitch_bar_b
+
+    if pref_page == "text":
+        use ji_pref_text_page
+    elif pref_page == "sound":
+        use ji_pref_sound_page
+    else:
+        use ji_pref_sprite_page
+
+    key "game_menu" action Return()
+
+
+# Keep compatibility with every old extra-story entry point.
+screen extra_history():
+    tag menu
+    use ji_history(extra_mode=True)
+
+
+transform ji_slot_hover_fx:
+    alpha 0.0
+    on hover:
+        linear 0.10 alpha 1.0
+    on idle:
+        linear 0.10 alpha 0.0
+
+transform ji_glitch_shift_a:
+    alpha 0.58
+    block:
+        pause 1.10
+        linear 0.025 xoffset 7
+        linear 0.025 xoffset -4
+        linear 0.035 xoffset 0
+        pause 0.72
+        repeat
+
+transform ji_glitch_shift_b:
+    alpha 0.45
+    block:
+        pause 0.82
+        linear 0.025 xoffset -6
+        linear 0.025 xoffset 3
+        linear 0.035 xoffset 0
+        pause 1.04
+        repeat
+
+transform ji_glitch_bar_a:
+    alpha 0.0
+    block:
+        pause 1.10
+        linear 0.02 alpha 0.85 xoffset 12
+        linear 0.04 alpha 0.0 xoffset -5
+        xoffset 0
+        pause 0.75
+        repeat
+
+transform ji_glitch_bar_b:
+    alpha 0.0
+    block:
+        pause 0.86
+        linear 0.02 alpha 0.72 xoffset -10
+        linear 0.04 alpha 0.0 xoffset 4
+        xoffset 0
+        pause 1.03
+        repeat
+
+style ji_nav_hotspot is button:
+    background None
+    hover_background Solid("#4eeaf014")
+    selected_background Solid("#4eeaf020")
+    focus_mask None
+style ji_slot_button is button:
+    background None
+    hover_background Solid("#54eaf00b")
+    padding (0, 0)
+    focus_mask None
+style ji_slot_time_text is gui_text:
+    font gui.interface_text_font
+    size 20
+    color "#c9d6de"
+    hover_color "#f4feff"
+    textalign 0.5
+style ji_page_title_text is gui_text:
+    font gui.interface_text_font
+    size 25
+    color "#214865"
+    textalign 0.5
+    yoffset 19
+style ji_nav_cn_text is gui_text:
+    font gui.interface_text_font
+    size 27
+    color "#d9e7ed"
+    outlines [(1, "#06131caa", 0, 1)]
+style ji_nav_glitch_cyan is ji_nav_cn_text:
+    color "#5df4ff"
+style ji_nav_glitch_red is ji_nav_cn_text:
+    color "#f05267"
+style ji_page_button is button:
+    xysize (38, 46)
+    padding (0, 0)
+    background None
+    hover_background Solid("#65dce622")
+    selected_background Solid("#9cb7c533")
+style ji_page_button_text is gui_button_text:
+    font gui.interface_text_font
+    size 23
+    color "#263d50"
+    hover_color "#25a8b9"
+    selected_color "#183649"
+    textalign 0.5
+    xalign 0.5
+    yalign 0.5
+
+style ji_history_title is gui_text:
+    font gui.interface_text_font
+    size 34
+    color "#173c55"
+style ji_history_entry is button:
+    background Solid("#ffffff55")
+    hover_background Solid("#59dce51c")
+    padding (24, 16)
+style ji_history_name is gui_text:
+    font gui.name_text_font
+    size 25
+    color "#278ba3"
+style ji_history_text is gui_text:
+    font gui.text_font
+    size 27
+    color "#263a4a"
+    outlines []
+
+style ji_pref_section is gui_text:
+    font gui.interface_text_font
+    size 27
+    color "#183d55"
+style ji_pref_section_light is ji_pref_section:
+    color "#d8f5fa"
+style ji_pref_label is gui_text:
+    font gui.interface_text_font
+    size 23
+    color "#294251"
+style ji_preview_text is gui_text:
+    font gui.text_font
+    size 27
+    color "#eefaff"
+    outlines [(1, "#0b1822aa", 0, 1)]
+
+style ji_pref_bar is gui_slider:
+    xsize 400
+    ysize 44
+    left_bar "gui/options/scroll_inside.png"
+    right_bar "gui/options/scroll_bar.png"
+    thumb "gui/options/scroll_botton_idle.png"
+    hover_thumb "gui/options/scroll_botton_hover.png"
+    thumb_offset 19
+style ji_pref_bar_wide is gui_slider:
+    xsize 635
+    ysize 44
+    left_bar "gui/options/scroll_inside.png"
+    right_bar "gui/options/scroll_bar.png"
+    thumb "gui/options/scroll_botton_idle.png"
+    hover_thumb "gui/options/scroll_botton_hover.png"
+    thumb_offset 19
+style ji_pref_sound_bar is gui_slider:
+    xsize 730
+    ysize 48
+    left_bar "gui/options/scroll_inside.png"
+    right_bar "gui/options/scroll_bar.png"
+    thumb "gui/options/scroll_botton_idle.png"
+    hover_thumb "gui/options/scroll_botton_hover.png"
+    thumb_offset 19
+
+style ji_pref_choice_button is button:
+    background Solid("#ffffff66")
+    hover_background Solid("#45dce62b")
+    selected_background Solid("#173747e8")
+    padding (0, 0)
+style ji_pref_choice_button_text is gui_button_text:
+    font gui.interface_text_font
+    size 20
+    color "#284557"
+    hover_color "#168fa3"
+    selected_color "#65edf4"
+    textalign 0.5
+    xalign 0.5
+    yalign 0.5
+
+style ji_pref_tab_button is button:
+    xysize (120, 58)
+    padding (0, 0)
+    background None
+    hover_background Solid("#4be8ef16")
+    selected_background Solid("#17374712")
+    bottom_margin 0
+style ji_pref_tab_button_text is gui_button_text:
+    font gui.interface_text_font
+    size 25
+    color "#25445a"
+    hover_color "#16a8bb"
+    selected_color "#12394e"
+    textalign 0.5
+    xalign 0.5
+    yalign 0.5

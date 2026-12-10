@@ -1,0 +1,138 @@
+# zzz_quick_menu_style.rpy
+# 只覆盖游戏内快捷栏的视觉样式，所有原按钮功能保持不变。
+# 文件名以 zzz_ 开头，确保晚于 screens.rpy 和 z_say_override.rpy 加载。
+
+
+# 正文快捷栏：功能与原来的 z_say_override.rpy 完全一致。
+screen quick_menu():
+
+    zorder 100
+
+    if quick_menu and not in_extra_story and not main_ui_hidden:
+
+        hbox:
+            style "new_ui_quick_menu"
+
+            textbutton _("回退"):
+                style "new_ui_quick_button"
+                action Rollback()
+
+            textbutton _("历史"):
+                style "new_ui_quick_button"
+                action ShowMenu("history")
+
+            textbutton _("快进"):
+                style "new_ui_quick_button"
+                action Skip()
+                alternate Skip(fast=True, confirm=True)
+
+            textbutton _("自动"):
+                style "new_ui_quick_button"
+                action Preference("auto-forward", "toggle")
+
+            textbutton _("保存"):
+                style "new_ui_quick_button"
+                action ShowMenu("save")
+
+            textbutton _("快存"):
+                style "new_ui_quick_button"
+                action QuickSave()
+
+            textbutton _("快读"):
+                style "new_ui_quick_button"
+                action QuickLoad()
+
+            textbutton _("设置"):
+                style "new_ui_quick_button"
+                action ShowMenu("preferences")
+
+            textbutton _("×"):
+                style "new_ui_quick_close_button"
+                action Function(dialogue_ui_hide)
+
+
+# 外传快捷栏：样式相同，继续使用外传独立的历史、保存和读取入口。
+screen extra_tool_row():
+
+    if in_extra_story and not extra_ui_hidden:
+
+        key "game_menu" action ShowMenu("extra_history")
+
+        hbox:
+            style "new_ui_quick_menu"
+
+            textbutton _("回退"):
+                style "new_ui_quick_button"
+                action Rollback()
+
+            textbutton _("历史"):
+                style "new_ui_quick_button"
+                action ShowMenu("extra_history")
+
+            textbutton _("快进"):
+                style "new_ui_quick_button"
+                action Skip()
+                alternate Skip(fast=True, confirm=True)
+
+            textbutton _("自动"):
+                style "new_ui_quick_button"
+                action Preference("auto-forward", "toggle")
+
+            textbutton _("保存"):
+                style "new_ui_quick_button"
+                action [FileTakeScreenshot(), ShowMenu("extra_save")]
+
+            textbutton _("读取"):
+                style "new_ui_quick_button"
+                action ShowMenu("extra_load")
+
+            textbutton _("设置"):
+                style "new_ui_quick_button"
+                action ShowMenu("preferences")
+
+            textbutton _("返回标题"):
+                style "new_ui_quick_button"
+                action Function(extra_return_title)
+
+            textbutton _("×"):
+                style "new_ui_quick_close_button"
+                action Function(dialogue_ui_hide)
+
+
+style new_ui_quick_menu is hbox:
+    xalign 0.5
+    yalign 1.0
+    yoffset -12
+    spacing 4
+
+
+style new_ui_quick_button is button:
+    xsize 104
+    ysize 38
+    xpadding 0
+    ypadding 0
+    background None
+    hover_background None
+    selected_background None
+    selected_hover_background None
+
+
+style new_ui_quick_button_text is button_text:
+    font gui.interface_text_font
+    size 18
+    color "#566a76cc"
+    hover_color "#159bd8"
+    selected_color "#087fc0"
+    selected_hover_color "#21b3ef"
+    insensitive_color "#77838a77"
+    xalign 0.5
+    yalign 0.5
+    text_align 0.5
+
+
+style new_ui_quick_close_button is new_ui_quick_button:
+    xsize 48
+
+
+style new_ui_quick_close_button_text is new_ui_quick_button_text:
+    size 21
